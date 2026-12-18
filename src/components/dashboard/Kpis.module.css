@@ -1,0 +1,106 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--line);
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  background: var(--panel);
+}
+.hero {
+  grid-row: span 2;
+  justify-content: space-between;
+  padding: 18px 20px;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.value {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.heroValue {
+  margin: 6px 0 4px;
+  font-size: 48px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.unit {
+  margin-left: 6px;
+  font-size: 0.42em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.up,
+.down,
+.flat {
+  font-weight: 600;
+}
+.up {
+  color: var(--good-text);
+}
+.down {
+  color: var(--bad-text);
+}
+.flat {
+  color: var(--ink-2);
+}
+.meter {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pool) 22%, transparent);
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pool);
+  transition: width 0.5s ease;
+}
+.heroSpark {
+  margin-top: 10px;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+}

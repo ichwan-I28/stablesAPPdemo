@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "db:history": "tsx --env-file=.env prisma/demo-history.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

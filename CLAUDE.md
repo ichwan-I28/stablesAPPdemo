@@ -52,12 +52,22 @@ No auth. The app has one seeded demo user. Say so in the README.
 |---|---|---|
 | `world:IDR` | IDR | The outside banking system. Goes negative when IDR flows in. |
 | `treasury:IDR` | IDR | IDR reserves held by the platform. |
-| `treasury:USDC` | USDC | Issuer account. Its negative balance = USDC in circulation. |
+| `treasury:USDC` | USDC | Issuer account. Its negative balance = all USDC ever issued. |
+| `pool:USDC` | USDC | On-chain liquidity pool. A fixed USDC inventory that deposits draw from. |
 | `fees:USDC` | USDC | Fee revenue. |
 | `pending_payout:USDC` | USDC | Funds on hold while a payout is in flight. |
 | `user:<userId>:USDC` | USDC | The user's wallet. |
 
 Seed all system accounts and the demo user's wallet in `prisma/seed.ts`.
+
+### Liquidity pool
+
+Deposits do not mint USDC. They hand it out of a fixed pool (`POOL_SIZE_USDC` = 250,000 USDC in `src/lib/liquidity.ts`), funded once by the seed with a `POOL_FUNDING` transaction: `treasury:USDC −250,000`, `pool:USDC +250,000`.
+
+- A `PENDING` deposit **reserves** its gross USDC. Free liquidity = pool balance − reserved.
+- `POST /api/deposits` locks the `pool:USDC` row (`FOR UPDATE`), checks free liquidity, and rejects with 422 `INSUFFICIENT_LIQUIDITY` if the deposit doesn't fit.
+- Settled withdrawals return the net USDC to the pool.
+- `MAX_DEPOSIT_IDR` is a per-transfer sanity cap (Rp5.000.000.000). The pool is the real limit.
 
 ### Inflow (deposit IDR, receive USDC)
 
@@ -72,7 +82,7 @@ Gross = 100 USDC, fee = 0.5 USDC, user receives 99.5 USDC.
 |---|---|
 | `world:IDR` | −1,600,000 |
 | `treasury:IDR` | +1,600,000 |
-| `treasury:USDC` | −100,000,000 |
+| `pool:USDC` | −100,000,000 |
 | `user:<id>:USDC` | +99,500,000 |
 | `fees:USDC` | +500,000 |
 
@@ -95,7 +105,7 @@ Fee = 0.25 USDC, net = 49.75 USDC, payout = `Rp796.000`.
 | Account | Amount |
 |---|---|
 | `pending_payout:USDC` | −50,000,000 |
-| `treasury:USDC` | +49,750,000 |
+| `pool:USDC` | +49,750,000 |
 | `fees:USDC` | +250,000 |
 | `treasury:IDR` | −796,000 |
 | `world:IDR` | +796,000 |
@@ -133,7 +143,8 @@ The balance check and the hold must happen in the same database transaction, so 
 `GET /api/reconcile` returns:
 
 - `unbalancedTransactions`: any transaction whose entries don't sum to zero per currency (should always be empty)
-- `usdcInCirculation`: `-balance(treasury:USDC)`
+- `usdcInCirculation`: `-(balance(treasury:USDC) + balance(pool:USDC))`, i.e. issued USDC that has left the pool
+- `pool`: pool balance, reserved, available and capacity
 - `idrReserves`: `balance(treasury:IDR)`
 - `backingRatio`: `idrReserves / (usdcInCirculation * currentRate)` as a display string
 - `stuckPayouts`: withdrawals `PENDING` for more than 10 minutes
@@ -218,6 +229,7 @@ BigInt does not serialize to JSON. Convert to strings in one helper (`src/lib/se
 | POST | `/api/webhooks/psp` | Real webhook handler |
 | POST | `/api/mock-psp/[event]` | Simulate `payment.succeeded`, `payout.succeeded`, `payout.failed` |
 | GET | `/api/reconcile` | Treasury and integrity report |
+| GET | `/api/analytics/flows?range=24h\|7d\|30d\|90d` | Time series for the dashboard charts (raw SQL; returns its query text) |
 
 Validate every body with Zod. Amounts arrive as strings (`"1600000"`, `"50.25"`) and are parsed into BigInt by `money.ts`. Errors return `{ error: { code, message } }`.
 
@@ -256,11 +268,12 @@ Do one milestone at a time. After each one, run the tests and typecheck, and sto
 ## Commands
 
 ```bash
-docker compose up -d          # Postgres on 5432
+docker compose up -d          # Postgres on host port 5433 (5432 is often taken by a local Postgres)
 cp .env.example .env
 npm install
 npx prisma migrate dev        # create tables
 npm run db:seed               # demo user + system accounts
+npm run db:history            # optional: 30 days of demo activity, replayed through the real code paths
 npm run dev
 npm test                      # unit
 npm run test:integration      # needs Postgres

@@ -4,17 +4,60 @@
   box-sizing: border-box;
 }
 
+/*
+ * Dark analytics theme. Series colors were checked with a colorblind-safety
+ * validator against the panel surface (#12161f): inflow/outflow pass every
+ * check as a pair. Supply and pool are never drawn on the same chart.
+ */
 :root {
-  --bg: #f7f7f5;
-  --fg: #1c1c1a;
-  --muted: #6b6b66;
-  --border: #e2e2dd;
-  --card: #ffffff;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: var(--fg);
-  background: var(--bg);
+  color-scheme: dark;
+
+  --page: #0b0e14;
+  --panel: #12161f;
+  --panel-raised: #181d28;
+  --line: #222937;
+  --line-strong: #2f3747;
+  --grid: #1d2330;
+  --axis: #444d5f;
+
+  --ink: #e7ebf2;
+  --ink-2: #a3acbd;
+  --ink-3: #6f788b;
+
+  --in: #00a888; /* inflow  */
+  --out: #e76624; /* outflow */
+  --supply: #338ced; /* USDC supply */
+  --pool: #9887ef; /* liquidity pool */
+  --accent: #6aa5f5;
+
+  --good-text: #53c556;
+  --bad-text: #eb6263;
+  --warn: #fbb315;
+
+  font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
   margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--font-mono), ui-monospace, monospace;
 }

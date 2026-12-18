@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "TxType" ADD VALUE 'POOL_FUNDING';

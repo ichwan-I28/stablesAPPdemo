@@ -20,6 +20,7 @@ enum Currency {
 enum TxType {
   DEPOSIT
   WITHDRAWAL
+  POOL_FUNDING // platform moves issued USDC into the on-chain liquidity pool (no user involved)
 }
 
 enum TxStatus {

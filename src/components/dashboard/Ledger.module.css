@@ -1,0 +1,152 @@
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.count {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.row {
+  cursor: pointer;
+}
+.row:hover td,
+.rowOpen td {
+  background: var(--panel-raised);
+}
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+.typeDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.route {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+.arrow {
+  color: var(--ink-3);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+.badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.completed {
+  color: var(--good-text);
+}
+.pending {
+  color: var(--warn);
+}
+.failed {
+  color: var(--bad-text);
+}
+.detail td {
+  padding: 0 10px 12px !important;
+  background: var(--panel-raised);
+  white-space: normal !important;
+}
+.detailInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 16px;
+  padding-top: 4px;
+}
+.facts {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+}
+.facts > div {
+  display: flex;
+  gap: 8px;
+}
+.facts dt {
+  min-width: 92px;
+  color: var(--ink-3);
+}
+.facts dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+.entries {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.entries th {
+  padding: 4px 8px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--line);
+}
+.entries td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+  background: transparent !important;
+}
+.pos {
+  color: var(--good-text);
+}
+.neg {
+  color: var(--bad-text);
+}
+.failure {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--bad-text);
+}
+.more {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink-2);
+  background: transparent;
+  cursor: pointer;
+}
+.more:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.emptyRow {
+  padding: 24px !important;
+  text-align: center;
+  color: var(--ink-3);
+}
+@media (max-width: 800px) {
+  .detailInner {
+    grid-template-columns: 1fr;
+  }
+}
