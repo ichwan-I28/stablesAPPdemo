@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: arus-postgres
+    environment:
+      POSTGRES_USER: arus
+      POSTGRES_PASSWORD: arus
+      POSTGRES_DB: arus
+    ports:
+      # Host port 5433: a local Homebrew Postgres often already owns 5432.
+      - "5433:5432"
+    volumes:
+      - arus-pgdata:/var/lib/postgresql/data
+      # Creates the separate test database on first start.
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arus -d arus"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  arus-pgdata:

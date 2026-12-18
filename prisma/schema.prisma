@@ -1,0 +1,98 @@
+// Arus Rails data model.
+//
+// Money is always BigInt in minor units (IDR: 0 decimals, USDC: 6 decimals).
+// See src/lib/money.ts for the only place allowed to do arithmetic on amounts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Currency {
+  IDR
+  USDC
+}
+
+enum TxType {
+  DEPOSIT
+  WITHDRAWAL
+}
+
+enum TxStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  accounts  Account[]
+  createdAt DateTime  @default(now())
+}
+
+// A ledger account. Its balance is never stored: it is always SUM(entries.amount),
+// so there is no cached number that can drift out of sync with the ledger.
+model Account {
+  id       String        @id @default(cuid())
+  code     String        @unique // e.g. "treasury:IDR", "user:<id>:USDC"
+  currency Currency
+  userId   String?
+  user     User?         @relation(fields: [userId], references: [id])
+  entries  LedgerEntry[]
+}
+
+// A business-level money movement (one deposit or one withdrawal).
+// It owns the ledger entries posted for it, possibly across several steps
+// (e.g. a withdrawal's hold, then its settlement or release).
+model Transaction {
+  id             String        @id @default(cuid())
+  type           TxType
+  status         TxStatus      @default(PENDING)
+  userId         String
+  idempotencyKey String        @unique
+  requestHash    String // sha256 of the request body, for the 409 check
+  amountIdr      BigInt // expected IDR in (deposit) or IDR out (withdrawal)
+  amountUsdc     BigInt // gross USDC, in micro units
+  feeUsdc        BigInt // in micro units
+  rateIdrPerUsdc BigInt // locked at creation, never re-read
+  virtualAccount String? // deposits
+  bankAccount    String? // withdrawals
+  failureReason  String?
+  entries        LedgerEntry[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([userId, createdAt]) // "recent transactions for this user"
+  @@index([status, createdAt]) // "withdrawals stuck in PENDING" (reconciliation)
+}
+
+// One line of a double-entry posting. Signed: positive increases the account's
+// balance, negative decreases it. Never updated or deleted (enforced by a
+// database trigger in the init migration); mistakes are fixed with new entries.
+model LedgerEntry {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  accountId     String
+  account       Account     @relation(fields: [accountId], references: [id])
+  amount        BigInt // signed, minor units of the account's currency
+  createdAt     DateTime    @default(now())
+
+  @@index([accountId])
+  @@index([transactionId])
+}
+
+// Every PSP webhook we accept, keyed by the PSP's own event id.
+// The unique constraint is what makes duplicate deliveries a no-op.
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  eventId    String   @unique
+  type       String
+  payload    Json
+  receivedAt DateTime @default(now())
+}
